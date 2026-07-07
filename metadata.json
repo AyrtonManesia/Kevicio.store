@@ -1,0 +1,6 @@
+{
+  "name": "KeVICIO.store",
+  "description": "Tienda premium de ropa de archivo y diseño minimalista, combinando la elegancia editorial con un laboratorio creativo de IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
