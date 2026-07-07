@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth, UserRole } from "../context/AuthContext";
 import { useCurrency } from "../context/CurrencyContext";
 import { CURRENCIES, CurrencyCode } from "../lib/currency";
@@ -108,10 +109,24 @@ export default function AdminPanel({
       .replace(/(^-|-$)+/g, "");
   };
 
-  // Active module tab
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "products" | "categories" | "orders" | "customers" | "promotions" | "settings" | "system" | "homepage"
-  >("overview");
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Sync activeTab with URL path
+  const pathParts = location.pathname.split("/");
+  const subRoute = pathParts[2] || "overview";
+  const activeTab = ["overview", "products", "categories", "orders", "customers", "promotions", "settings", "system", "homepage"].includes(subRoute)
+    ? subRoute as any
+    : "overview";
+
+  const setActiveTab = (tab: string) => {
+    if (tab === "overview") {
+      navigate("/admin");
+    } else {
+      navigate(`/admin/${tab}`);
+    }
+  };
+
 
   // Search/Filters
   const [userSearch, setUserSearch] = useState("");

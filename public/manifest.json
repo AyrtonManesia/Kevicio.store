@@ -1,0 +1,15 @@
+{
+  "name": "KeVICIO Store — Archivo & Moda",
+  "short_name": "KeVICIO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1b1c1c",
+  "theme_color": "#1b1c1c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

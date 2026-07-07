@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Menu, ShoppingBag, Heart, Search, X, Trash2, User, ShieldCheck, LogOut } from "lucide-react";
 import { CartItem, Product, Category } from "../types";
 import { useAuth } from "../context/AuthContext";
@@ -15,8 +16,6 @@ interface HeaderProps {
   onSelectCategory: (category: string) => void;
   currentCategory: string;
   onOpenAuth: () => void;
-  onNavigateTo: (view: "shop" | "admin") => void;
-  currentView: "shop" | "admin";
 }
 
 export default function Header({
@@ -27,10 +26,12 @@ export default function Header({
   onOpenFavorites,
   onSelectCategory,
   currentCategory,
-  onOpenAuth,
-  onNavigateTo,
-  currentView
+  onOpenAuth
 }: HeaderProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const currentView = location.pathname.startsWith("/admin") ? "admin" : "shop";
+
   const { user, profile, signOut } = useAuth();
   const { activeCurrency, setActiveCurrency } = useCurrency();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -60,28 +61,24 @@ export default function Header({
           </div>
 
           {/* Center: Brand Logo */}
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
+          <Link
+            to="/"
+            onClick={() => {
               onSelectCategory("All");
             }}
             className="cursor-pointer hover:opacity-90 transition-opacity"
           >
             <BrandLogo size="md" />
-          </a>
+          </Link>
 
           {/* Right Action: Search, Favorites, Shopping Bag */}
           <div className="flex items-center gap-4 md:gap-6">
-            <button 
-              onClick={() => {
-                onNavigateTo("shop");
-                onSelectCategory("All");
-              }}
+            <Link 
+              to="/search"
               className="hidden md:block font-sans text-xs font-semibold tracking-[0.2em] text-muted-gray hover:text-charcoal uppercase cursor-pointer"
             >
               Buscar
-            </button>
+            </Link>
             
             {/* Favorites Icon */}
             <button
@@ -141,7 +138,7 @@ export default function Header({
                 {/* Admin/Employee Quick Access Toggle */}
                 {(profile.role === "Administrador" || profile.role === "Empleado") && (
                   <button
-                    onClick={() => onNavigateTo(currentView === "admin" ? "shop" : "admin")}
+                    onClick={() => navigate(currentView === "admin" ? "/" : "/admin")}
                     className={`flex items-center gap-1 px-2.5 py-1.5 font-sans text-[10px] font-bold tracking-widest uppercase transition-all cursor-pointer rounded-xs border ${
                       currentView === "admin"
                         ? "bg-charcoal text-cream border-charcoal"
@@ -172,13 +169,13 @@ export default function Header({
                 </div>
               </div>
             ) : (
-              <button
-                onClick={onOpenAuth}
+              <Link
+                to="/login"
                 className="flex items-center gap-1.5 font-sans text-xs font-semibold tracking-wider uppercase text-charcoal hover:opacity-75 transition-opacity cursor-pointer border-l border-[#c4c7c7]/60 pl-3"
               >
                 <User size={15} strokeWidth={1.5} />
                 <span className="hidden md:inline">Acceder</span>
-              </button>
+              </Link>
             )}
           </div>
         </div>
@@ -198,17 +195,16 @@ export default function Header({
 
             {/* Header in Menu */}
             <div className="mb-12 mt-4 flex flex-col items-start gap-1">
-              <a 
-                href="/" 
-                onClick={(e) => {
-                  e.preventDefault();
+              <Link 
+                to="/" 
+                onClick={() => {
                   setMobileMenuOpen(false);
                   onSelectCategory("All");
                 }}
                 className="self-start"
               >
                 <BrandLogo size="md" align="left" />
-              </a>
+              </Link>
               <p className="mt-1 font-sans text-[9px] tracking-widest text-muted-gray uppercase">
                 ARCHIVO DE MODA Y DISEÑO
               </p>
@@ -226,6 +222,7 @@ export default function Header({
                     onClick={() => {
                       onSelectCategory(cat.id);
                       setMobileMenuOpen(false);
+                      navigate("/");
                     }}
                     className={`text-left font-serif text-lg tracking-wide transition-all duration-300 cursor-pointer ${
                       (cat.id === "All" && currentCategory === "All") || currentCategory === cat.id

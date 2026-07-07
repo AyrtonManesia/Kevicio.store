@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Eye, Heart, ShoppingBag } from "lucide-react";
 import { Product } from "../types";
 import { useCurrency } from "../context/CurrencyContext";
@@ -19,6 +20,7 @@ export default function ProductCard({
   isFavorite,
   onAddToCart
 }: ProductCardProps) {
+  const navigate = useNavigate();
   const [isHovered, setIsHovered] = useState(false);
   const { formatPrice } = useCurrency();
 
@@ -41,7 +43,7 @@ export default function ProductCard({
             ? "bg-brand-pink-bg/40 border-brand-pink/30" 
             : "bg-brand-pink-bg border-brand-pink-light/30"
         }`}
-        onClick={() => onQuickView(product)}
+        onClick={() => navigate(`/product/${product.id}`)}
       >
         {/* Badges */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
@@ -102,7 +104,7 @@ export default function ProductCard({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              onQuickView(product);
+              navigate(`/product/${product.id}`);
             }}
             className="flex-1 flex items-center justify-center gap-1.5 bg-white text-charcoal border border-brand-pink-light/80 font-sans text-[10px] font-semibold tracking-wider uppercase py-2 px-3 rounded-[18px] shadow-sm hover:bg-brand-pink-light hover:text-brand-pink transition-all duration-300 cursor-pointer"
           >
@@ -128,7 +130,7 @@ export default function ProductCard({
       <div className="flex flex-col px-1.5 pb-1">
         <div className="flex justify-between items-start gap-2">
           <h3 
-            onClick={() => onQuickView(product)}
+            onClick={() => navigate(`/product/${product.id}`)}
             className="font-serif text-base text-charcoal hover:text-brand-pink cursor-pointer italic leading-tight transition-colors duration-200"
           >
             {product.name}

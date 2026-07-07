@@ -20,7 +20,20 @@ try {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+
+  // Manual Security Headers (Helmet replacement to avoid extra dependency)
+  app.use((req, res, next) => {
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    // Ensure Google GenAI / Unsplash images load properly by adjusting CSP
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https: blob:; media-src 'self' data: https: blob:; connect-src 'self' https:; font-src 'self' https: data:;"
+    );
+    next();
+  });
 
   // Ensure uploads folder exists in workspace root
   const uploadsDir = path.join(process.cwd(), "uploads");
